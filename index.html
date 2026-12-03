@@ -5768,6 +5768,10 @@
 
       <!-- Rodapé da Comanda -->
       <div id="cartFooter" class="hidden p-4 bg-white border-t border-stone-200 space-y-2.5 shrink-0">
+        <div id="drawerDeliveryFeeRow" class="hidden flex items-center justify-between text-sm">
+          <span class="text-stone-600 font-medium">Taxa de entrega:</span>
+          <span class="font-bold text-stone-700">R$ 6,00</span>
+        </div>
         <div class="flex items-center justify-between text-sm">
           <span class="text-stone-600 font-medium">Total Estimado:</span>
           <span id="drawerTotalAmount" class="text-xl font-extrabold text-varanda-green">R$&nbsp;0,00</span>
@@ -7369,11 +7373,14 @@
     // =========================================================================
     function updateCartUI() {
       const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-      const totalAmount = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+      const deliveryFee = orderType === 'Entrega' && totalItems > 0 ? 6 : 0;
+      const totalAmount = subtotal + deliveryFee;
 
       document.getElementById('cartBadgeCount').textContent = totalItems;
       document.getElementById('cartFloatingTotal').textContent = formatBRL(totalAmount);
       document.getElementById('drawerTotalAmount').textContent = formatBRL(totalAmount);
+      document.getElementById('drawerDeliveryFeeRow').classList.toggle('hidden', deliveryFee === 0);
 
       const subtext = document.getElementById('cartSubtext');
       if (totalItems === 0) {
@@ -7493,6 +7500,7 @@
       } else {
         deliveryWrapper.classList.add('hidden');
       }
+      updateCartUI();
     }
 
     function toggleChangeField() {
@@ -7549,7 +7557,11 @@
       });
 
       lines.push('----------------------------------------');
-      lines.push(`*TOTAL ESTIMADO:* ${formatBRL(total)}${hasConsultItem ? ' + itens a consultar' : ''}`);
+      const deliveryFee = orderType === 'Entrega' ? 6 : 0;
+      if (deliveryFee > 0) {
+        lines.push(`*Taxa de entrega:* ${formatBRL(deliveryFee)}`);
+      }
+      lines.push(`*TOTAL ESTIMADO:* ${formatBRL(total + deliveryFee)}${hasConsultItem ? ' + itens a consultar' : ''}`);
       if (generalNotes) {
         lines.push(`*Obs. Gerais:* ${generalNotes}`);
       }
