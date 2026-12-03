@@ -7602,9 +7602,45 @@
         return;
       }
 
+      // Salva os dados automaticamente no clique de envio, sem exigir retorno do cliente.
+      // O navegador não consegue confirmar se a mensagem foi efetivamente enviada no WhatsApp.
+      saveCustomerDataForNextOrder();
+
       const message = encodeURIComponent(buildFormattedOrderText());
       const whatsappUrl = `https://wa.me/556598007434?text=${message}`;
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      window.open(whatsappUrl, '_blank');
+    }
+
+    function saveCustomerDataForNextOrder() {
+      const customerData = {
+        name: document.getElementById('customerName').value.trim(),
+        address: document.getElementById('customerAddress').value.trim(),
+        reference: document.getElementById('customerReference').value.trim(),
+        paymentMethod: document.getElementById('paymentMethod').value,
+        cashChange: document.getElementById('cashChange').value.trim()
+      };
+
+      try {
+        localStorage.setItem('aVarandaCustomerData', JSON.stringify(customerData));
+      } catch (err) {
+        showToast('Não foi possível salvar os dados neste navegador.');
+      }
+    }
+
+    function loadSavedCustomerData() {
+      try {
+        const saved = localStorage.getItem('aVarandaCustomerData');
+        if (!saved) return;
+        const customerData = JSON.parse(saved);
+        document.getElementById('customerName').value = customerData.name || '';
+        document.getElementById('customerAddress').value = customerData.address || '';
+        document.getElementById('customerReference').value = customerData.reference || '';
+        document.getElementById('paymentMethod').value = customerData.paymentMethod || 'Pix';
+        document.getElementById('cashChange').value = customerData.cashChange || '';
+        toggleChangeField();
+      } catch (err) {
+        // Se os dados estiverem indisponíveis ou inválidos, o formulário continua vazio.
+      }
     }
 
     // =========================================================================
@@ -7657,6 +7693,7 @@
     // INICIALIZAÇÃO
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      loadSavedCustomerData();
       renderCategoryTabs();
       renderMenu();
       updateCartUI();
